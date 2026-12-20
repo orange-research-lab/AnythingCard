@@ -1,5 +1,10 @@
 # AnythingCard changelog
 
+## 1.0.2 - 2026-12-19
+
+- Fixed MP3 and MP4 playback in card previews. Both players now stream from the authenticated file endpoint on the same origin.
+- Restored the native audio player’s height on public cards in Chromium so its playback controls are visible.
+
 ## 1.0.1 - 2026-12-19
 
 - Fixed the owner’s manual update check for private GitHub repositories. Configure `GITHUB_RELEASE_TOKEN_FILE` with a read-only token file to authenticate the server request. [Setup instructions](INSTALL.md#checking-updates-for-a-private-repository)

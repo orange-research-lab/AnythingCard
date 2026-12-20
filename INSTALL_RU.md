@@ -113,12 +113,12 @@ docker compose up --build -d
 
 ### 2.4 Использование готового образа (опционально)
 
-Скачайте `compose.ghcr.yml` из файлов [релиза v1.0.1](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.1) в каталог установки. Образ опубликован для `linux/amd64`. Для закрытого пакета сначала выполните `docker login ghcr.io`.
+Скачайте `compose.ghcr.yml` из файлов [релиза v1.0.2](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.2) в каталог установки. Образ опубликован для `linux/amd64`. Для закрытого пакета сначала выполните `docker login ghcr.io`.
 
 Добавьте эту строку в `.env` рядом с Compose-файлом, чтобы закрепить версию. Без `DAC_IMAGE_TAG` Compose использует `edge`.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.1
+DAC_IMAGE_TAG=v1.0.2
 ```
 
 ```bash

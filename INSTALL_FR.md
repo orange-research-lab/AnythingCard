@@ -92,12 +92,12 @@ Cela démarre trois services :
 
 ### 2.4 Utiliser une image préconstruite (facultatif)
 
-Téléchargez `compose.ghcr.yml` depuis les fichiers de la [version v1.0.1](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.1) dans le répertoire d’installation. L’image publiée cible `linux/amd64`. Si le paquet est privé, exécutez d’abord `docker login ghcr.io`.
+Téléchargez `compose.ghcr.yml` depuis les fichiers de la [version v1.0.2](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.2) dans le répertoire d’installation. L’image publiée cible `linux/amd64`. Si le paquet est privé, exécutez d’abord `docker login ghcr.io`.
 
 Ajoutez cette ligne au fichier `.env` à côté du fichier Compose pour fixer la version. Compose utilise `edge` si `DAC_IMAGE_TAG` est absent.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.1
+DAC_IMAGE_TAG=v1.0.2
 ```
 
 ```bash

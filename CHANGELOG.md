@@ -1,5 +1,11 @@
 # AnythingCard changelog
 
+## 1.1.0 - 2026-12-20
+
+- Hosted deployments can enable the one-time web setup wizard to create the first administrator before public registration opens.
+- Hosted administrators and ordinary users can manage invitations. Ordinary accounts can keep up to three active invitations, while administrators can issue up to 50 at a time.
+- Self-hosted installation and backup restoration retain their existing workflows, including support for backups created before account roles were introduced.
+
 ## 1.0.7 - 2026-12-20
 
 - The update button checks the public AnythingCard release feed without a GitHub token. Installations with a configured token file keep using the private release channel. [Update checks](INSTALL.md#checking-for-updates)

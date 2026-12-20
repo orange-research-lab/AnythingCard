@@ -1,5 +1,12 @@
 # AnythingCard changelog
 
+## 1.0.3 - 2026-12-20
+
+- Added a browser-based first-run wizard at `/setup`. A one-time code issued from the server console lets the owner configure a fresh installation and create demo cards. ZIP recovery is available in the console wizard. [Installation guide](INSTALL.md#first-run-inside-docker)
+- Added a pre-save SMTP connection check for unsaved settings. Saving checks the connection, TLS certificate and credentials again before applying the settings. Failed checks leave the previous settings active.
+- Added native `linux/arm64` images alongside `linux/amd64` under the same GHCR tags.
+- Added a single-command verifier for published releases with a combined JSON report for registry, browser, upgrade and rollback checks. Release checklist
+
 ## 1.0.2 - 2026-12-19
 
 - Fixed MP3 and MP4 playback in card previews. Both players now stream from the authenticated file endpoint on the same origin.

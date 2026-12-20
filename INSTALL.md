@@ -40,14 +40,22 @@ docker compose -f docker-compose.yml -f deploy/db-port.yml up -d
 
 ### First run inside Docker
 
-On a fresh installation with Docker Compose 2.24 or newer, run these commands without creating `.env`. No Python installation is needed on the host.
+On a fresh installation with Docker Compose 2.24 or newer, start the services without creating `.env`. Python is already included in the container.
 
 ```bash
 docker compose up -d --build
+docker compose exec app python -m dac_core.setup web-code
+```
+
+Open [the web wizard](http://localhost:8000/setup) on the Docker host. For a remote server, use an HTTPS address or an SSH tunnel to reach the wizard. Enter the one-time code from the console within 30 minutes. Create the owner and set the public URL, upload limit, trash retention, search indexing and privacy notice. The app creates the demo cards and starts automatically. SMTP is optional and can be configured in Settings after sign-in. For a prebuilt image that includes the web wizard, use `-f compose.ghcr.yml` with the same commands and omit `--build`.
+
+To configure the instance in the terminal or restore an existing backup, use the console wizard instead.
+
+```bash
 docker compose exec app python -m dac_core.setup --lang en
 ```
 
-The app waits for setup before accepting HTTP requests. Choose 1 to create the owner and demo cards or 2 to restore a full backup on an empty database. Before choosing 2, copy the ZIP with `docker compose cp backup.zip app:/tmp/backup.zip` and enter `/tmp/backup.zip`. Use the original login after restoration.
+Choose 1 to create the owner and demo cards or 2 to restore a full backup on an empty database. Before choosing 2, copy the ZIP with `docker compose cp backup.zip app:/tmp/backup.zip` and enter `/tmp/backup.zip`. Use the original login after restoration.
 
 Set the public origin (HTTPS enables secure cookies), upload limit, trash retention, search indexing and privacy notice. Press Enter for defaults. Confirm with `y`, then open [AnythingCard](http://localhost:8000/app). If you cancel, repeat the second command. The wizard never replaces an existing owner.
 
@@ -107,12 +115,12 @@ This starts three services:
 
 ### 2.4 Use a prebuilt image (optional)
 
-Download `compose.ghcr.yml` from the assets of the [v1.0.2 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.2) into your installation directory. The published image targets `linux/amd64`. For a private package, sign in with `docker login ghcr.io`.
+Download `compose.ghcr.yml` from the assets of the [v1.0.3 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.3) into your installation directory. The tag includes both `linux/amd64` and `linux/arm64`. Docker selects the matching variant. For a private package, sign in with `docker login ghcr.io`.
 
 Add this setting to `.env` next to the Compose file to pin the release. The Compose file uses `edge` when `DAC_IMAGE_TAG` is unset.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.2
+DAC_IMAGE_TAG=v1.0.3
 ```
 
 ```bash

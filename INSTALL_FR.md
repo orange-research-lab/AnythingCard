@@ -48,10 +48,12 @@ Avec Docker Compose 2.24 ou plus récent, lancez ces commandes sans créer de fi
 
 ```bash
 docker compose up -d --build
-docker compose exec app python -m dac_core.setup --lang fr
+docker compose exec app python -m dac_core.setup web-code
 ```
 
-Le serveur attend la fin de la configuration. Choisissez 1 pour créer le propriétaire et les exemples, ou 2 pour restaurer une sauvegarde dans une base vide. Copiez le ZIP avec `docker compose cp backup.zip app:/tmp/backup.zip` et indiquez `/tmp/backup.zip`. Réglez l’adresse publique, les limites et la confidentialité. Confirmez avec `y` puis ouvrez [AnythingCard](http://localhost:8000/app). Conservez le volume `config-data` contenant la clé générée et les paramètres. Les variables d’environnement sont prioritaires. Ignorez la configuration manuelle et la création du propriétaire après l’assistant.
+Ouvrez [l’assistant web](http://localhost:8000/setup) et saisissez le code à usage unique affiché dans la console. Il est valable 30 minutes. Pour un serveur distant, utilisez HTTPS ou un tunnel SSH. Après la création du propriétaire, le serveur ajoute les cartes de démonstration et démarre automatiquement. SMTP se configure après la connexion. Avec une image publiée qui inclut l’assistant, ajoutez `-f compose.ghcr.yml` aux commandes Compose et omettez `--build`.
+
+Pour configurer AnythingCard en console ou restaurer une sauvegarde, lancez `docker compose exec app python -m dac_core.setup --lang fr`. Choisissez 1 pour créer le propriétaire et les exemples, ou 2 pour restaurer une sauvegarde dans une base vide. Copiez le ZIP avec `docker compose cp backup.zip app:/tmp/backup.zip` et indiquez `/tmp/backup.zip`. Conservez le volume `config-data` contenant la clé générée et les paramètres. Les variables d’environnement sont prioritaires.
 
 ### 2.2 Configurer l'environnement
 
@@ -92,12 +94,12 @@ Cela démarre trois services :
 
 ### 2.4 Utiliser une image préconstruite (facultatif)
 
-Téléchargez `compose.ghcr.yml` depuis les fichiers de la [version v1.0.2](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.2) dans le répertoire d’installation. L’image publiée cible `linux/amd64`. Si le paquet est privé, exécutez d’abord `docker login ghcr.io`.
+Téléchargez `compose.ghcr.yml` depuis les fichiers de la [version v1.0.3](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.3) dans le répertoire d’installation. Le tag inclut les images `linux/amd64` et `linux/arm64`. Docker sélectionne automatiquement la variante adaptée. Si le paquet est privé, exécutez d’abord `docker login ghcr.io`.
 
 Ajoutez cette ligne au fichier `.env` à côté du fichier Compose pour fixer la version. Compose utilise `edge` si `DAC_IMAGE_TAG` est absent.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.2
+DAC_IMAGE_TAG=v1.0.3
 ```
 
 ```bash

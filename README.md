@@ -174,7 +174,7 @@ SMTP is optional. In a self-hosted installation open **Settings → Mail server*
 docker compose exec app python -m dac_core.setup smtp
 ```
 
-Saving in the web interface or console verifies the connection, TLS certificate and configured credentials without sending mail. Failed checks leave the previous settings active. Disabling SMTP skips the check and immediately restores recovery through logs.
+In the web interface, use **Check connection** to test your edits before applying them. Saving in the web interface or console verifies the connection, TLS certificate and configured credentials without sending mail. Failed checks leave the previous settings active. Disabling SMTP skips the check and immediately restores recovery through logs.
 
 For an environment-based installation, set the following in .env and run `docker compose up -d --force-recreate app`. Use `ssl` on port 465 for implicit TLS. Omit both credentials for a relay without authentication.
 

@@ -113,12 +113,12 @@ docker compose up --build -d
 
 ### 2.4 Использование готового образа (опционально)
 
-Скачайте `compose.ghcr.yml` из файлов [релиза v1.0.0](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.0) в каталог установки. Образ опубликован для `linux/amd64`. Для закрытого пакета сначала выполните `docker login ghcr.io`.
+Скачайте `compose.ghcr.yml` из файлов [релиза v1.0.1](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.1) в каталог установки. Образ опубликован для `linux/amd64`. Для закрытого пакета сначала выполните `docker login ghcr.io`.
 
 Добавьте эту строку в `.env` рядом с Compose-файлом, чтобы закрепить версию. Без `DAC_IMAGE_TAG` Compose использует `edge`.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.0
+DAC_IMAGE_TAG=v1.0.1
 ```
 
 ```bash
@@ -142,6 +142,8 @@ docker compose -f compose.ghcr.yml exec app python -m dac_core.setup --lang ru
 docker compose ps
 docker compose logs app
 ```
+
+Если репозиторий GitHub закрыт, подключите к серверу файл токена с правом чтения Contents. Для этого нужна сборка с поддержкой `GITHUB_RELEASE_TOKEN_FILE`. [Настройка проверки обновлений для закрытого репозитория](INSTALL.md#checking-updates-for-a-private-repository)
 
 ---
 

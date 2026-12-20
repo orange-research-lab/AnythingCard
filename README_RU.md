@@ -319,3 +319,9 @@ dac_core/                # Backend package
 web/                     # Frontend SPA (React + TypeScript + Vite)
 tests/                   # Pytest suite
 ```
+
+## Лицензия
+
+Исходный код AnythingCard распространяется по GNU Affero General Public License исключительно версии 3 ([AGPL-3.0-only](LICENSE)).
+
+На шрифт Manrope распространяется отдельная [SIL Open Font License](web/public/fonts/manrope/LICENSE).

@@ -1,5 +1,10 @@
 # AnythingCard changelog
 
+## 1.0.1 - 2026-12-19
+
+- Fixed the owner’s manual update check for private GitHub repositories. Configure `GITHUB_RELEASE_TOKEN_FILE` with a read-only token file to authenticate the server request. [Setup instructions](INSTALL.md#checking-updates-for-a-private-repository)
+- Licensed the AnythingCard source code under [AGPL-3.0-only](LICENSE) and identified the license in the README and About panel. Manrope retains its separate SIL Open Font License.
+
 ## 1.0.0 - 2026-12-18
 
 First stable self-hosted release for `linux/amd64`. The installation guide describes how to pin the GHCR image to the release tag.

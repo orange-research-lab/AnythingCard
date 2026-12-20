@@ -92,12 +92,12 @@ Cela démarre trois services :
 
 ### 2.4 Utiliser une image préconstruite (facultatif)
 
-Téléchargez `compose.ghcr.yml` depuis les fichiers de la [version v1.0.0](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.0) dans le répertoire d’installation. L’image publiée cible `linux/amd64`. Si le paquet est privé, exécutez d’abord `docker login ghcr.io`.
+Téléchargez `compose.ghcr.yml` depuis les fichiers de la [version v1.0.1](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.1) dans le répertoire d’installation. L’image publiée cible `linux/amd64`. Si le paquet est privé, exécutez d’abord `docker login ghcr.io`.
 
 Ajoutez cette ligne au fichier `.env` à côté du fichier Compose pour fixer la version. Compose utilise `edge` si `DAC_IMAGE_TAG` est absent.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.0
+DAC_IMAGE_TAG=v1.0.1
 ```
 
 ```bash
@@ -121,6 +121,8 @@ Vérifiez l'état des services :
 docker compose ps
 docker compose logs app
 ```
+
+Pour un dépôt GitHub privé, fournissez au serveur un fichier de jeton avec un accès en lecture à Contents. Utilisez une version qui prend en charge `GITHUB_RELEASE_TOKEN_FILE`. [Configuration de la recherche de mises à jour](INSTALL.md#checking-updates-for-a-private-repository)
 
 ---
 

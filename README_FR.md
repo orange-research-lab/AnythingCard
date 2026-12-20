@@ -322,3 +322,9 @@ dac_core/                # Backend package
 web/                     # Frontend SPA (React + TypeScript + Vite)
 tests/                   # Pytest suite
 ```
+
+## Licence
+
+Le code source d’AnythingCard est distribué sous la licence publique générale GNU Affero, version 3 uniquement ([AGPL-3.0-only](LICENSE)).
+
+La police Manrope est distribuée sous sa propre [SIL Open Font License](web/public/fonts/manrope/LICENSE).

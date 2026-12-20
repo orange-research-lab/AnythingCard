@@ -107,12 +107,12 @@ This starts three services:
 
 ### 2.4 Use a prebuilt image (optional)
 
-Download `compose.ghcr.yml` from the assets of the [v1.0.0 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.0) into your installation directory. The published image targets `linux/amd64`. For a private package, sign in with `docker login ghcr.io`.
+Download `compose.ghcr.yml` from the assets of the [v1.0.1 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.1) into your installation directory. The published image targets `linux/amd64`. For a private package, sign in with `docker login ghcr.io`.
 
 Add this setting to `.env` next to the Compose file to pin the release. The Compose file uses `edge` when `DAC_IMAGE_TAG` is unset.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.0
+DAC_IMAGE_TAG=v1.0.1
 ```
 
 ```bash
@@ -136,6 +136,30 @@ Check service status:
 docker compose ps
 docker compose logs app
 ```
+
+#### Checking updates for a private repository
+
+Run a build that supports `GITHUB_RELEASE_TOKEN_FILE`. If `zaypower/dac-core` is private, create a fine-grained GitHub token limited to that repository with read access to Contents. Put the token on one line in a protected file outside the repository and backup directories. [GitHub release API permissions](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
+
+For Docker, mount the file as a secret for the application. For example, save this as `compose.release-auth.yml` and set `file` to the path on your host.
+
+```yaml
+services:
+  app:
+    environment:
+      GITHUB_RELEASE_TOKEN_FILE: /run/secrets/github_release_token
+    secrets:
+      - github_release_token
+secrets:
+  github_release_token:
+    file: /path/to/private/github-release-token
+```
+
+```bash
+docker compose -f compose.ghcr.yml -f compose.release-auth.yml up -d
+```
+
+For a source deployment, use `docker-compose.yml` as the first Compose file. For a native installation, set `GITHUB_RELEASE_TOKEN_FILE` to the protected file path. The owner can then use **Settings → System settings → About → Check for updates on GitHub**. With the variable unset, the check works for a public repository without a token.
 
 ### 2.6 Privacy, indexing & logs (GDPR)
 

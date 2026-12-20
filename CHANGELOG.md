@@ -1,5 +1,11 @@
 # AnythingCard changelog
 
+## 1.0.5 - 2026-12-20
+
+- Added manual GitHub Actions verification for a published release tag. The workflow uses the verifier from the selected branch, runs against the published image, and uploads a JSON report without rebuilding or republishing the release. Release checklist
+- Fixed ARM64 release verification by reading OCI version and revision labels from the selected image manifest and running the image pinned to that digest.
+- Published releases now include the backup, restore, and scheduled backup scripts for GHCR installations. The release verifier checks retention and restores a scheduled backup onto fresh volumes. The installation guides explain how to use the scripts without a source checkout. [Scheduled backups](INSTALL.md#schedule-verified-backups)
+
 ## 1.0.4 - 2026-12-20
 
 - Added scheduled Docker Compose backups with configurable retention, 30 days by default. Each snapshot is checked before it becomes available for restore. Failed runs preserve earlier copies. [Scheduled backups](INSTALL.md#schedule-verified-backups)

@@ -94,12 +94,12 @@ Esto inicia tres servicios:
 
 ### 2.4 Usar una imagen precompilada (opcional)
 
-Descarga `compose.ghcr.yml` de los archivos de la [versión v1.0.4](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.4) en el directorio de instalación. La etiqueta incluye imágenes para `linux/amd64` y `linux/arm64`. Docker selecciona automáticamente la variante adecuada. Para un paquete privado, ejecuta primero `docker login ghcr.io`.
+Descarga `compose.ghcr.yml` de los archivos de la [versión v1.0.5](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.5) en el directorio de instalación. La etiqueta incluye imágenes para `linux/amd64` y `linux/arm64`. Docker selecciona automáticamente la variante adecuada. Para un paquete privado, ejecuta primero `docker login ghcr.io`.
 
 Añade esta línea a `.env` junto al archivo de Compose para fijar la versión. Compose utiliza `edge` si no se define `DAC_IMAGE_TAG`.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.4
+DAC_IMAGE_TAG=v1.0.5
 ```
 
 ```bash
@@ -382,7 +382,20 @@ sh deploy/restore.sh "$backup"
 
 La opción **Verificar archivo** comprueba el ZIP sin restaurarlo. Las copias de Compose incluyen `versions.txt` y `SHA256SUMS`. Usa `sh deploy/restore.sh --check "$backup"` para comprobar una copia. Usa `--legacy` para restaurar una copia antigua de confianza sin sumas de verificación.
 
-Para programar copias con verificación y retención, consulta la [guía de copias programadas en inglés](INSTALL.md#schedule-verified-backups).
+#### Programar copias verificadas
+
+En una instalación desde GHCR, guarda `backup.sh`, `restore.sh` y `scheduled_backup.py` de la misma versión en el subdirectorio `deploy/` junto a `compose.ghcr.yml`. Si la versión no incluye los scripts como archivos de descarga, copia el directorio `deploy/` desde el archivo de código fuente de esa etiqueta. Para ejecutar la copia o la restauración manual de GHCR, antepón `COMPOSE_FILE=compose.ghcr.yml` al comando `sh`.
+
+Usa Python 3.11 o posterior en el host Docker y un directorio de copias privado por proyecto Compose. El script verifica las sumas de comprobación, el volcado de PostgreSQL y los archivos antes de publicar la copia. Tras una ejecución satisfactoria, elimina solo las copias programadas verificadas que han superado el plazo de conservación, de 30 días por defecto. Si falla, conserva las copias anteriores. La aplicación se detiene brevemente al crear la copia.
+
+Ejemplo para el `crontab` del usuario que ejecuta Compose. Crea una copia cada día a las 02:15. Ajusta las rutas y prueba primero el comando con ese mismo usuario.
+
+```cron
+PATH=/usr/local/bin:/usr/bin:/bin
+15 2 * * * /usr/bin/python3 /opt/anythingcard/deploy/scheduled_backup.py /srv/anythingcard-backups --project-dir /opt/anythingcard --compose-file compose.ghcr.yml --retain-days 30
+```
+
+En una instalación desde el código fuente, omite `--compose-file` para usar el archivo predeterminado. Si usas `COMPOSE_PROJECT_NAME` o archivos Compose adicionales, conserva el nombre del proyecto y repite `--compose-file` en el mismo orden. Guarda una copia de `.env` por separado.
 
 ---
 

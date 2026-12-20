@@ -115,12 +115,12 @@ This starts three services:
 
 ### 2.4 Use a prebuilt image (optional)
 
-Download `compose.ghcr.yml` from the assets of the [v1.0.4 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.4) into your installation directory. The tag includes both `linux/amd64` and `linux/arm64`. Docker selects the matching variant. For a private package, sign in with `docker login ghcr.io`.
+Download `compose.ghcr.yml` from the assets of the [v1.0.5 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.5) into your installation directory. The tag includes both `linux/amd64` and `linux/arm64`. Docker selects the matching variant. For a private package, sign in with `docker login ghcr.io`.
 
 Add this setting to `.env` next to the Compose file to pin the release. The Compose file uses `edge` when `DAC_IMAGE_TAG` is unset.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.4
+DAC_IMAGE_TAG=v1.0.5
 ```
 
 ```bash
@@ -471,6 +471,8 @@ sh deploy/restore.sh "$backup"
 Use **Check archive** in Settings to verify a ZIP without restoring it. Compose snapshots include `versions.txt` and `SHA256SUMS`. Run `sh deploy/restore.sh --check "$backup"` to verify a snapshot. Older trusted snapshots without checksums can be restored with `--legacy`.
 
 #### Schedule verified backups
+
+For a GHCR installation, put the matching release assets `backup.sh`, `restore.sh` and `scheduled_backup.py` in a `deploy/` directory next to `compose.ghcr.yml`. If the release has no standalone scripts, copy `deploy/` from that tag's source archive. For manual GHCR backups and restores, prefix the `sh` command with `COMPOSE_FILE=compose.ghcr.yml`.
 
 Run the scheduled backup command from the Docker host with Python 3.11 or later. Give each Compose project a private backup directory. The command creates a snapshot, verifies its checksums, PostgreSQL dump and archives, then makes it available for restore. After a successful run it removes only its own verified snapshots older than `--retain-days` (30 by default). A failed run leaves earlier copies in place. The application briefly stops while the snapshot is written.
 

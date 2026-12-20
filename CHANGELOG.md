@@ -1,5 +1,11 @@
 # AnythingCard changelog
 
+## 1.0.6 - 2026-12-20
+
+- Added an AMD64 startup check to published-release verification. It checks a clean Compose startup, database migrations and `/healthz` and records the result in the combined JSON report.
+- System settings now show the last scheduled backup attempt, the last successful copy and the failure reason. A failed attempt preserves the previous successful timestamp. [Scheduled backups](INSTALL.md#schedule-verified-backups)
+- After release verification succeeds, GitHub Actions publishes the release files, installation documentation and both image architectures to [AnythingCard](https://github.com/orange-research-lab/AnythingCard/releases). The public Compose file pins the release by default and pulls from public GHCR without credentials.
+
 ## 1.0.5 - 2026-12-20
 
 - Added manual GitHub Actions verification for a published release tag. The workflow uses the verifier from the selected branch, runs against the published image, and uploads a JSON report without rebuilding or republishing the release. Release checklist

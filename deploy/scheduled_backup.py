@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timezone
 import fcntl
+import json
 import os
 from pathlib import Path
 import re
@@ -65,6 +66,40 @@ def backup(destination: Path, project: Path, retain_days: int, env: dict[str, st
         return published
 
 
+# Run against the same private configuration volume as the application.
+STATUS_WRITER = """
+import fcntl
+import json
+import os
+import sys
+from pathlib import Path
+from dac_core.services.installation import write_private
+
+attempt = json.load(sys.stdin)
+path = Path(os.getenv("DAC_CONFIG_DIR") or "/app/config") / "scheduled-backup.json"
+with path.with_suffix(".lock").open("a") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    try:
+        previous = json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        previous = {}
+    latest = max((previous, attempt), key=lambda item: item.get("attempted_at", ""))
+    latest["last_success_at"] = max(filter(None, (
+        previous.get("last_success_at"), attempt.get("last_success_at"),
+    )), default=None)
+    write_private(path, latest)
+"""
+
+
+def report_status(project: Path, env: dict[str, str], started: str, reason: str | None) -> None:
+    attempt = {"attempted_at": started, "reason": reason,
+               "last_success_at": datetime.now(timezone.utc).isoformat() if reason is None else None}
+    subprocess.run(["docker", "compose", "run", "--rm", "--no-deps", "-T",
+                    "--pull", "never", "--entrypoint", "python", "app", "-c", STATUS_WRITER],
+                   cwd=project, env=env, input=json.dumps(attempt), text=True, check=True, stdout=sys.stderr)
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="directory dedicated to backups of this Compose project")
@@ -80,12 +115,22 @@ def main() -> int:
         env["COMPOSE_FILE"] = env.get("COMPOSE_PATH_SEPARATOR", os.pathsep).join(
             str((project / file).resolve()) for file in args.compose_file
         )
+    started = datetime.now(timezone.utc).isoformat()
+    reason = None
     try:
         print(backup(args.destination.resolve(), project, args.retain_days, env))
-    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+    except subprocess.CalledProcessError as error:
+        reason = "verify" if Path(error.cmd[1]).name == "restore.sh" else "snapshot"
         print(f"Scheduled backup failed: {error}", file=sys.stderr)
+    except (OSError, RuntimeError) as error:
+        reason = "storage"
+        print(f"Scheduled backup failed: {error}", file=sys.stderr)
+    try:
+        report_status(project, env, started, reason)
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Could not publish scheduled backup status: {error}", file=sys.stderr)
         return 1
-    return 0
+    return int(reason is not None)
 
 
 if __name__ == "__main__":

@@ -94,12 +94,12 @@ Esto inicia tres servicios:
 
 ### 2.4 Usar una imagen precompilada (opcional)
 
-Descarga `compose.ghcr.yml` de los archivos de la [versión v1.0.3](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.3) en el directorio de instalación. La etiqueta incluye imágenes para `linux/amd64` y `linux/arm64`. Docker selecciona automáticamente la variante adecuada. Para un paquete privado, ejecuta primero `docker login ghcr.io`.
+Descarga `compose.ghcr.yml` de los archivos de la [versión v1.0.4](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.4) en el directorio de instalación. La etiqueta incluye imágenes para `linux/amd64` y `linux/arm64`. Docker selecciona automáticamente la variante adecuada. Para un paquete privado, ejecuta primero `docker login ghcr.io`.
 
 Añade esta línea a `.env` junto al archivo de Compose para fijar la versión. Compose utiliza `edge` si no se define `DAC_IMAGE_TAG`.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.3
+DAC_IMAGE_TAG=v1.0.4
 ```
 
 ```bash
@@ -381,6 +381,8 @@ sh deploy/restore.sh "$backup"
 ```
 
 La opción **Verificar archivo** comprueba el ZIP sin restaurarlo. Las copias de Compose incluyen `versions.txt` y `SHA256SUMS`. Usa `sh deploy/restore.sh --check "$backup"` para comprobar una copia. Usa `--legacy` para restaurar una copia antigua de confianza sin sumas de verificación.
+
+Para programar copias con verificación y retención, consulta la [guía de copias programadas en inglés](INSTALL.md#schedule-verified-backups).
 
 ---
 

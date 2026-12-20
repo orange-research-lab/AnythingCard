@@ -115,12 +115,12 @@ This starts three services:
 
 ### 2.4 Use a prebuilt image (optional)
 
-Download `compose.ghcr.yml` from the assets of the [v1.0.3 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.3) into your installation directory. The tag includes both `linux/amd64` and `linux/arm64`. Docker selects the matching variant. For a private package, sign in with `docker login ghcr.io`.
+Download `compose.ghcr.yml` from the assets of the [v1.0.4 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.4) into your installation directory. The tag includes both `linux/amd64` and `linux/arm64`. Docker selects the matching variant. For a private package, sign in with `docker login ghcr.io`.
 
 Add this setting to `.env` next to the Compose file to pin the release. The Compose file uses `edge` when `DAC_IMAGE_TAG` is unset.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.3
+DAC_IMAGE_TAG=v1.0.4
 ```
 
 ```bash
@@ -469,6 +469,19 @@ sh deploy/restore.sh "$backup"
 ```
 
 Use **Check archive** in Settings to verify a ZIP without restoring it. Compose snapshots include `versions.txt` and `SHA256SUMS`. Run `sh deploy/restore.sh --check "$backup"` to verify a snapshot. Older trusted snapshots without checksums can be restored with `--legacy`.
+
+#### Schedule verified backups
+
+Run the scheduled backup command from the Docker host with Python 3.11 or later. Give each Compose project a private backup directory. The command creates a snapshot, verifies its checksums, PostgreSQL dump and archives, then makes it available for restore. After a successful run it removes only its own verified snapshots older than `--retain-days` (30 by default). A failed run leaves earlier copies in place. The application briefly stops while the snapshot is written.
+
+For example, add this to the crontab of the user who runs Compose for a backup at 02:15 every day. Replace the paths with your deployment and backup paths.
+
+```cron
+PATH=/usr/local/bin:/usr/bin:/bin
+15 2 * * * /usr/bin/python3 /opt/anythingcard/deploy/scheduled_backup.py /srv/anythingcard-backups --project-dir /opt/anythingcard --compose-file compose.ghcr.yml --retain-days 30
+```
+
+For a source deployment, omit `--compose-file` to use Compose's default file. If you normally use `COMPOSE_PROJECT_NAME` or additional Compose files, use the same project name and repeat `--compose-file` for each file in order. Run the command once under the same account before enabling the schedule. Keep the `.env` copy separately.
 
 ---
 

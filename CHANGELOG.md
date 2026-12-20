@@ -1,5 +1,11 @@
 # AnythingCard changelog
 
+## 1.0.4 - 2026-12-20
+
+- Added scheduled Docker Compose backups with configurable retention, 30 days by default. Each snapshot is checked before it becomes available for restore. Failed runs preserve earlier copies. [Scheduled backups](INSTALL.md#schedule-verified-backups)
+- GitHub Actions now verifies the published ARM64 image after a tagged release and saves the combined JSON report as a workflow artifact, including when a check fails. Release checklist
+- Corrected the feature documentation for update checks on private repositories and media-library retention when a card cover is removed or replaced.
+
 ## 1.0.3 - 2026-12-20
 
 - Added a browser-based first-run wizard at `/setup`. A one-time code issued from the server console lets the owner configure a fresh installation and create demo cards. ZIP recovery is available in the console wizard. [Installation guide](INSTALL.md#first-run-inside-docker)

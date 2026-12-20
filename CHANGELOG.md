@@ -1,5 +1,12 @@
 # AnythingCard changelog
 
+## 1.0.7 - 2026-12-20
+
+- The update button checks the public AnythingCard release feed without a GitHub token. Installations with a configured token file keep using the private release channel. [Update checks](INSTALL.md#checking-for-updates)
+- After public publication, GitHub Actions downloads the public Compose file and verifies anonymous image pulls, migrations, readiness and the public update check. The workflow uploads the results as a JSON artifact.
+- The publication workflow can retry any stable tag. For versions after the original backfill, a successful verification report must match the source commit and image digest. The manual workflow supports a dry run. Public release workflow
+- The full verification suite runs on native ARM64 in parallel with a native AMD64 startup check. GitHub Actions combines their results into one JSON report. Local development uses `sh deploy/test.sh quick` or `sh deploy/test.sh full`. Verification instructions
+
 ## 1.0.6 - 2026-12-20
 
 - Added an AMD64 startup check to published-release verification. It checks a clean Compose startup, database migrations and `/healthz` and records the result in the combined JSON report.

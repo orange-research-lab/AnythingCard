@@ -115,12 +115,12 @@ This starts three services:
 
 ### 2.4 Use a prebuilt image (optional)
 
-Download `compose.ghcr.yml` from the assets of the [v1.0.6 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.6) into your installation directory. The tag includes both `linux/amd64` and `linux/arm64`. Docker selects the matching variant. The public image can be pulled without signing in.
+Download `compose.ghcr.yml` from the assets of the [v1.0.7 release](https://github.com/orange-research-lab/AnythingCard/releases/tag/v1.0.7) into your installation directory. The tag includes both `linux/amd64` and `linux/arm64`. Docker selects the matching variant. The public image can be pulled without signing in.
 
 The public Compose file defaults to this release. You can also pin the version explicitly in `.env` next to the Compose file.
 
 ```dotenv
-DAC_IMAGE_TAG=v1.0.6
+DAC_IMAGE_TAG=v1.0.7
 ```
 
 ```bash
@@ -145,9 +145,13 @@ docker compose ps
 docker compose logs app
 ```
 
-#### Checking updates for a private repository
+#### Checking for updates
 
-Run a build that supports `GITHUB_RELEASE_TOKEN_FILE`. If `zaypower/dac-core` is private, create a fine-grained GitHub token limited to that repository with read access to Contents. Put the token on one line in a protected file outside the repository and backup directories. [GitHub release API permissions](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
+In **Settings → System settings → About**, click **Check for updates on GitHub**. With no token configured, the app checks the public AnythingCard release feed.
+
+##### Checking updates for a private repository
+
+For the private release channel, create a fine-grained GitHub token limited to `zaypower/dac-core` with read access to Contents. Put the token on one line in a protected file outside the repository and backup directories. [GitHub release API permissions](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
 
 For Docker, mount the file as a secret for the application. For example, save this as `compose.release-auth.yml` and set `file` to the path on your host.
 
@@ -167,7 +171,7 @@ secrets:
 docker compose -f compose.ghcr.yml -f compose.release-auth.yml up -d
 ```
 
-For a source deployment, use `docker-compose.yml` as the first Compose file. For a native installation, set `GITHUB_RELEASE_TOKEN_FILE` to the protected file path. The owner can then use **Settings → System settings → About → Check for updates on GitHub**. With the variable unset, the check works for a public repository without a token.
+For a source deployment, use `docker-compose.yml` as the first Compose file. For a native installation, set `GITHUB_RELEASE_TOKEN_FILE` to the protected file path. With the variable set, the check uses the private release channel.
 
 ### 2.6 Privacy, indexing & logs (GDPR)
 

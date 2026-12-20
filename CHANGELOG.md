@@ -1,0 +1,35 @@
+# AnythingCard changelog
+
+## 1.0.0 - 2026-12-18
+
+First stable self-hosted release for `linux/amd64`. The installation guide describes how to pin the GHCR image to the release tag.
+
+### Deployment
+
+- Generate credentials automatically on fresh Compose installations. Keep the database password volume alongside PostgreSQL data.
+- Use the standalone GHCR Compose file to run a published image. Use the status command to distinguish setup, migration and startup failures.
+- Check archive integrity without restoring. New backups record application, database and migration versions alongside SHA-256 checksums.
+- Validate version consistency in CI and publish the standalone Compose file with tagged releases.
+- Configure Compose with POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_DB before initializing PostgreSQL. Existing volumes keep their credentials. Application and database containers restart unless explicitly stopped.
+- PostgreSQL is now internal by default. Local database tools require the optional [loopback mapping](deploy/db-port.yml). This also applies to host-based tests.
+- Restore a trusted Compose snapshot with [restore.sh](deploy/restore.sh) on empty volumes. Keep .env separately. No new database migration is needed for these operations changes.
+
+### Owner settings
+
+- Check the public URL in a new tab, compare media records with files on disk and transfer non-secret web preferences.
+- Enable Secure session cookies when saving an HTTPS public URL.
+- See configuration sources, reset web preferences, check disk space and inspect unused and trash-only media totals.
+- Download aggregate diagnostics, view project information and check GitHub for a stable release on demand.
+- Get localized configuration write errors and warnings when web preferences cannot be read. Readiness now checks the configuration directory.
+
+### Verification
+
+- Added local STARTTLS delivery and password-change coverage, Firefox and WebKit tests, and Compose installation, recovery and upgrade checks.
+
+### Cards and media
+
+- The console wizard creates the owner and sample cards. Password recovery supports SMTP with a log fallback.
+- Added templates, favorites, draft recovery, trash, media management, single-upload ZIP transfer, vCard photos and iCalendar events.
+- Added local Manrope fonts, localized public pages and improved action layout and validation.
+
+See the release checklist for verification and publication.

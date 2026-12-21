@@ -9,9 +9,7 @@ Cartes numériques universelles, respectueuses de la vie privée. Un cœur
 auto-hébergeable qui associe une API REST à une application monopage (SPA),
 toutes deux servies depuis un seul conteneur. Les installations auto-hébergées
 sont **mono-utilisateur par conception** : un seul compte propriétaire gère
-toutes les cartes (`SELF_HOSTED=true`, par défaut) ; une inscription
-multi-comptes facultative avec codes d'invitation est disponible sur les
-déploiements hébergés (`SELF_HOSTED=false`).
+toutes les cartes (`SELF_HOSTED=true`, par défaut). Les déploiements hébergés peuvent activer plusieurs comptes.
 
 Chaque carte peut contenir du contenu arbitraire (texte, images, audio, vidéo,
 liens) et des boutons d'action (appeler, envoyer un e-mail, un message WhatsApp
@@ -117,8 +115,8 @@ Les paramètres sont lus depuis le fichier `.env` (voir `.env.example`) :
 | `API_VERSION`        | `v1`                                        | Version du préfixe API (`/api/{version}`)     |
 | `CORS_ORIGINS`       | `["http://localhost:3000"]`                 | Tableau JSON des origines autorisées          |
 | `PUBLIC_BASE_URL`    | *(vide)*                                    | Domaine public pour les liens partageables de cartes/médias (p. ex. `https://cards.example.com`) ; voir `INSTALL_FR.md` → *Exposer les cartes sur Internet* |
-| `REGISTRATION_MODE`  | `closed`                                    | Politique de création de comptes : `closed`, `invite` (code d'invitation requis), `open`. Ne s'applique qu'avec `SELF_HOSTED=false` |
-| `SELF_HOSTED`        | `true`                                     | Les installations auto-hébergées sont **mono-utilisateur par conception** : l'inscription est verrouillée à `closed` et les codes d'invitation sont indisponibles. Mettez `false` pour activer l'inscription invite/open sur un déploiement hébergé |
+| `REGISTRATION_MODE` | `closed` | Politique d'inscription : `closed` ou `open` avec `SELF_HOSTED=false`. L'ancienne valeur `invite` est traitée comme `closed`. |
+| `SELF_HOSTED` | `true` | Les installations auto-hébergées utilisent un compte et un assistant de configuration. |
 | `PUBLIC_NO_INDEX`    | `false`                                    | Demander aux moteurs de recherche de ne pas indexer les pages publiques de cartes (sert via `/robots.txt` et `<meta name="robots">` sur la page publique). Utile lorsque les cartes publiées contiennent des données personnelles de tiers |
 | `PRIVACY_NOTICE`     | *(vide)*                                 | Avis de confidentialité en texte brut fourni par l'opérateur, affiché en bas de chaque page publique de carte (transparence RGPD pour les visiteurs). Vide masque l'avis |
 | `COOKIE_NAME`        | `dac_session`                             | Nom du cookie de session utilisé pour l'authentification (à ne changer que s'il entre en conflit avec un autre cookie sur le même domaine) |
@@ -174,34 +172,11 @@ Suite « live » optionnelle contre un serveur en cours d'exécution sur
 
 ## Modes d'inscription
 
-`REGISTRATION_MODE` contrôle la création de nouveaux comptes. Il ne s'applique
-qu'aux **déploiements hébergés** (`SELF_HOSTED=false`) :
-
-- **`closed`** — la création de compte est désactivée. Créez le
-  premier compte avec le script de seed :
-  ```bash
-  docker compose run --rm app python -m dac_core.db.seed \
-    --email you@example.com --password 'ChangeMe-8chars-min'
-  ```
-- **`invite`** — l'inscription exige un code d'invitation à usage unique.
-  Générez les codes depuis le shell de l'opérateur :
-  ```bash
-  docker compose run --rm app python -m dac_core.db.invites generate \
-    --count 3 --expires-days 30
-  ```
-  Gérez les codes avec `python -m dac_core.db.invites list | revoke <id>` ou les
-  endpoints authentifiés `/api/v1/invites`.
-- **`open`** — tout le monde peut s'inscrire. Cela rouvre l'énumération des
-  comptes via la réponse `409 EMAIL_ALREADY_REGISTERED`, à éviter sur les
-  instances exposées à Internet.
-
-**Les installations auto-hébergées sont mono-utilisateur par conception.** Avec
-la valeur par défaut `SELF_HOSTED=true`, l'application détient exactement un
-compte — le propriétaire — créé via `dac_core.db.seed`. L'inscription et la
-génération de codes d'invitation sont refusées, et `REGISTRATION_MODE` est
-verrouillé à `closed` au démarrage. L'inscription multi-comptes (invite/open)
-n'a de sens que sur des instances hébergées et gérées, où les visiteurs
-s'inscrivent eux-mêmes ; optez-y avec `SELF_HOSTED=false`.
+Dans les déploiements hébergés (`SELF_HOSTED=false`), `REGISTRATION_MODE=open`
+active l'inscription publique et `closed` la désactive. Un service de confiance
+peut créer des comptes via l'API interne avec `ACCOUNT_PROVISIONING_KEY`.
+Les invitations sont gérées par le service hébergé. En auto-hébergement,
+l'inscription est fermée et le compte est créé par l'assistant de configuration.
 
 ## Récupération du compte
 
@@ -278,11 +253,7 @@ RGPD s'applique aux données de **tiers** que l'opérateur publie ou collecte :
 - L'application refuse de démarrer avec une `SECRET_KEY` faible ou factice.
 - Les types MIME des médias téléversés sont restreints à `image/*`, `audio/*`,
   `video/*`.
-- Les installations auto-hébergées sont mono-utilisateur par conception
-  (`SELF_HOSTED=true`) : l'inscription est désactivée et les codes d'invitation
-  sont indisponibles ; le compte propriétaire unique est créé via
-  `dac_core.db.seed`. L'inscription multi-comptes (invite/open) n'est disponible
-  que sur les déploiements hébergés (`SELF_HOSTED=false`).
+- Les installations auto-hébergées utilisent un compte et désactivent l'inscription publique.
 - Les traversées de chemin sont bloquées tant dans le fallback du SPA que dans le
   backend de stockage local.
 - L'authentification de session repose sur un **cookie `httpOnly`,

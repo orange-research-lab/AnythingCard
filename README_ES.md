@@ -9,9 +9,7 @@ Tarjetas digitales universales y respetuosas con la privacidad. Un núcleo
 autoalojado que combina una API REST con una aplicación de una sola página (SPA),
 ambas servidas desde un único contenedor. Las instalaciones auto-alojadas son
 **de un solo usuario por diseño**: una única cuenta de propietario gestiona
-todas las tarjetas (`SELF_HOSTED=true`, por defecto); el registro
-multiusuario opcional con códigos de invitación está disponible en los
-despliegues alojados (`SELF_HOSTED=false`).
+todas las tarjetas (`SELF_HOSTED=true`, por defecto). Los despliegues alojados pueden habilitar varias cuentas.
 
 Cada tarjeta puede contener contenido arbitrario (texto, imágenes, audio, vídeo,
 enlaces) y botones de acción (llamar, enviar un correo, un mensaje de WhatsApp o
@@ -116,8 +114,8 @@ Los ajustes se leen del archivo `.env` (ver `.env.example`):
 | `API_VERSION`        | `v1`                                         | Versión del prefijo de la API (`/api/{version}`) |
 | `CORS_ORIGINS`       | `["http://localhost:3000"]`                  | Matriz JSON de orígenes permitidos             |
 | `PUBLIC_BASE_URL`    | *(vacío)*                                    | Dominio público para enlaces compartibles de tarjetas/medios (p. ej. `https://cards.example.com`); consulte `INSTALL_ES.md` → *Exponga las tarjetas en Internet* |
-| `REGISTRATION_MODE`  | `closed`                                    | Política de creación de cuentas: `closed`, `invite` (se requiere código de invitación), `open`. Solo se aplica con `SELF_HOSTED=false` |
-| `SELF_HOSTED`        | `true`                                     | Las instalaciones auto-alojadas son **de un solo usuario por diseño**: el registro queda fijado a `closed` y los códigos de invitación no están disponibles. Ponga `false` para habilitar el registro invite/open en un despliegue alojado |
+| `REGISTRATION_MODE` | `closed` | Política de registro: `closed` u `open` con `SELF_HOSTED=false`. El valor anterior `invite` se trata como `closed`. |
+| `SELF_HOSTED` | `true` | Las instalaciones autoalojadas usan una cuenta y un asistente de configuración. |
 | `PUBLIC_NO_INDEX`    | `false`                                    | Indicar a los buscadores que no indexen las páginas públicas de tarjetas (se sirve vía `/robots.txt` y `<meta name="robots">` en la página pública). Útil cuando las tarjetas publicadas contienen datos personales de terceros |
 | `PRIVACY_NOTICE`     | *(vacío)*                                 | Aviso de privacidad en texto plano proporcionado por el operador, mostrado al pie de cada página pública de tarjeta (transparencia GDPR para visitantes). Vacío oculta el aviso |
 | `COOKIE_NAME`        | `dac_session`                             | Nombre de la cookie de sesión utilizada para la autenticación (solo debe cambiarse si choca con otra cookie en el mismo dominio) |
@@ -172,34 +170,11 @@ Suite «live» opcional contra un servidor en ejecución en `127.0.0.1:8000`:
 
 ## Modos de registro
 
-`REGISTRATION_MODE` controla cómo se crean las cuentas nuevas. Solo se aplica a
-los **despliegues alojados** (`SELF_HOSTED=false`):
-
-- **`closed`** — el registro abierto está deshabilitado. Cree la
-  primera cuenta con el script de seed:
-  ```bash
-  docker compose run --rm app python -m dac_core.db.seed \
-    --email you@example.com --password 'ChangeMe-8chars-min'
-  ```
-- **`invite`** — el registro requiere un código de invitación de un solo uso.
-  Genere códigos desde la consola del operador:
-  ```bash
-  docker compose run --rm app python -m dac_core.db.invites generate \
-    --count 3 --expires-days 30
-  ```
-  Gestione los códigos con `python -m dac_core.db.invites list | revoke <id>` o
-  los endpoints autenticados de `/api/v1/invites`.
-- **`open`** — cualquiera puede registrarse. Esto reabre la enumeración de
-  cuentas vía la respuesta `409 EMAIL_ALREADY_REGISTERED`, por lo que se
-  desaconseja en instancias expuestas a Internet.
-
-**Las instalaciones auto-alojadas son de un solo usuario por diseño.** Con el
-valor predeterminado `SELF_HOSTED=true`, la aplicación tiene exactamente una
-cuenta — la del propietario — creada mediante `dac_core.db.seed`. El registro y
-la generación de códigos de invitación se rechazan, y `REGISTRATION_MODE` queda
-fijado a `closed` al arrancar. El registro multiusuario (invite/open) solo tiene
-sentido en instancias alojadas y gestionadas, donde los visitantes crean sus
-propias cuentas; actívelo con `SELF_HOSTED=false`.
+En los despliegues alojados (`SELF_HOSTED=false`), `REGISTRATION_MODE=open`
+permite el registro público y `closed` lo desactiva. Un servicio de confianza
+puede crear cuentas mediante la API interna con `ACCOUNT_PROVISIONING_KEY`.
+La gestión de invitaciones corresponde al servicio alojado. En instalaciones
+autoalojadas el registro está cerrado y se utiliza el asistente de configuración.
 
 ## Recuperación de cuenta
 
@@ -277,11 +252,7 @@ se aplica a los datos de **terceros** que el operador publica o recopila:
   posición.
 - Los tipos MIME de los medios subidos se restringen a `image/*`, `audio/*`,
   `video/*`.
-- Las instalaciones auto-alojadas son de un solo usuario por diseño
-  (`SELF_HOSTED=true`): el registro está deshabilitado y los códigos de
-  invitación no están disponibles; la única cuenta de propietario se crea con
-  `dac_core.db.seed`. El registro multiusuario (invite/open) solo está
-  disponible en despliegues alojados (`SELF_HOSTED=false`).
+- Las instalaciones autoalojadas admiten una cuenta y desactivan el registro público.
 - La travesía de rutas está bloqueada tanto en el fallback de la SPA como en el
   backend de almacenamiento local.
 - La autenticación de sesión usa una **cookie `httpOnly`, `SameSite=Strict`**

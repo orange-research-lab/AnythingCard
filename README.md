@@ -5,9 +5,7 @@
 Universal, privacy-conscious digital cards. A self-hosted core that combines a
 REST API backend with a single-page application (SPA) frontend served from one
 container. Self-hosted installs are **single-user by design**: one owner account
-manages all cards (`SELF_HOSTED=true`, default); optional multi-account
-registration with invite codes is available on hosted deployments
-(`SELF_HOSTED=false`).
+manages all cards (`SELF_HOSTED=true`, default). Hosted deployments can enable multi-account registration.
 
 Each card can carry arbitrary content (text, images, audio, video, links) and
 action buttons (call, email, WhatsApp or Telegram message, social profiles such
@@ -111,8 +109,8 @@ Settings are read from the `.env` file (see `.env.example`):
 | `API_VERSION`           | `v1`                                       | API prefix version (`/api/{version}`)       |
 | `CORS_ORIGINS`          | `["http://localhost:3000"]`                | JSON array of allowed origins               |
 | `PUBLIC_BASE_URL`       | *(empty)*                                  | Public domain for shareable card/media links (e.g. `https://cards.example.com`); see `INSTALL.md` → *Expose cards to the internet* |
-| `REGISTRATION_MODE`     | `closed`                                   | New-account policy: `closed`, `invite` (invite code required), `open`. Only applies with `SELF_HOSTED=false` |
-| `SELF_HOSTED`           | `true`                                     | Self-hosted installs are **single-user by design**: registration is locked to `closed` and invite codes are unavailable. Set `false` to enable invite/open registration on a hosted deployment |
+| `REGISTRATION_MODE` | `closed` | New-account policy: `closed` or `open` (`SELF_HOSTED=false` only). A legacy `invite` value is treated as `closed`. |
+| `SELF_HOSTED` | `true` | Self-hosted installs are single-user and use the setup wizard. |
 | `PUBLIC_NO_INDEX`       | `false`                                   | Tell search engines not to index public card pages (served via `/robots.txt` and a `<meta name="robots">` on the public page). Useful when published cards contain personal data of third parties |
 | `PRIVACY_NOTICE`        | *(empty)*                                 | Operator-provided plain-text privacy notice rendered at the bottom of every public card page (GDPR transparency for visitors). Empty hides the notice |
 | `COOKIE_NAME`           | `dac_session`                             | Name of the session cookie used for authentication (only needs changing if it clashes with another cookie on the same domain) |
@@ -198,33 +196,11 @@ docker compose logs --tail=100 app
 
 ## Registration modes
 
-`REGISTRATION_MODE` controls how new accounts can be created. It only applies
-to **hosted deployments** (`SELF_HOSTED=false`):
-
-- **`closed`** — self-registration is disabled. Create the first
-  account with the seed script:
-  ```bash
-  docker compose run --rm app python -m dac_core.db.seed \
-    --email you@example.com --password 'ChangeMe-8chars-min'
-  ```
-- **`invite`** — registration requires a single-use invite code. Generate codes
-  from the operator shell:
-  ```bash
-  docker compose run --rm app python -m dac_core.db.invites generate \
-    --count 3 --expires-days 30
-  ```
-  Manage codes with `python -m dac_core.db.invites list | revoke <id>` or the
-  authenticated API endpoints under `/api/v1/invites`.
-- **`open`** — anyone can register. This re-enables account enumeration via the
-  `409 EMAIL_ALREADY_REGISTERED` response, so avoid it on internet-facing
-  instances.
-
-**Self-hosted installs are single-user by design.** With the default
-`SELF_HOSTED=true` the app holds exactly one account — the owner — created via
-`dac_core.db.seed`. Registration and invite-code generation are refused, and
-`REGISTRATION_MODE` is locked to `closed` at startup. Multi-account
-registration (invite/open) only makes sense on hosted, managed instances where
-visitors sign up themselves; opt in with `SELF_HOSTED=false`.
+Hosted deployments (`SELF_HOSTED=false`) can use `REGISTRATION_MODE=open`
+for public account creation or `closed` to disable it. Trusted hosted
+services can provision accounts over the internal account API with
+`ACCOUNT_PROVISIONING_KEY`. Invitation management belongs to the hosted service.
+Self-hosted installs keep registration closed and use the standard setup wizard.
 
 ## Auth rate limiting
 
@@ -269,10 +245,7 @@ parties** that the operator publishes or collects:
 
 - The app refuses to start with a weak or placeholder `SECRET_KEY`.
 - Uploaded media MIME types are restricted to `image/*`, `audio/*`, `video/*`.
-- Self-hosted installs are single-user by design (`SELF_HOSTED=true`):
-  registration is disabled and invite codes are unavailable; the sole owner
-  account is created with `dac_core.db.seed`. Multi-account registration
-  (invite/open) is only available on hosted deployments (`SELF_HOSTED=false`).
+- Self-hosted installs are single-user and public registration is disabled.
 - Path traversal is blocked in both the SPA fallback and the local storage
   backend.
 - Session auth uses an **httpOnly, `SameSite=Strict` cookie** (a strictly

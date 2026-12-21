@@ -1,5 +1,10 @@
 # AnythingCard changelog
 
+## 1.2.0 - 2026-12-21
+
+- Hosted services can provision ordinary accounts over an authenticated internal API. Core retains account roles. Hosted invitation issuance, redemption and quotas are managed by the hosted service.
+- Legacy invitation configuration keeps public Core registration closed. The legacy database table is retained for compatibility with existing self-hosted backups.
+
 ## 1.1.0 - 2026-12-20
 
 - Hosted deployments can enable the one-time web setup wizard to create the first administrator before public registration opens.

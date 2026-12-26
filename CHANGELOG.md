@@ -1,5 +1,10 @@
 # AnythingCard changelog
 
+## 1.2.1 - 2026-12-26
+
+- Support account suspension across authentication and public access to cards and media.
+- Report account resource constraint violations and preserve compatibility with older self-hosted backup archives.
+
 ## 1.2.0 - 2026-12-21
 
 - Hosted services can provision ordinary accounts over an authenticated internal API. Core retains account roles. Hosted invitation issuance, redemption and quotas are managed by the hosted service.

@@ -69,26 +69,17 @@ bloques intercalables. Las tarjetas pueden publicarse en una URL pública:
 
 ## Inicio rápido (producción)
 
-Con Docker Compose 2.24 o posterior, ejecuta estos comandos sin crear `.env`. No se necesita Python en el host.
+Instala la imagen Docker publicada con Docker Compose 2.24 o posterior. No necesitas el código fuente, una cuenta de GitHub ni Python en el equipo anfitrión.
+
+Descarga [`compose.ghcr.yml`](https://github.com/orange-research-lab/AnythingCard/releases/latest/download/compose.ghcr.yml) desde los archivos de la versión en un directorio de instalación vacío y ejecuta:
 
 ```bash
-docker compose up -d --build
-docker compose exec app python -m dac_core.setup
+docker compose -f compose.ghcr.yml pull
+docker compose -f compose.ghcr.yml up -d
+docker compose -f compose.ghcr.yml exec app python -m dac_core.setup
 ```
 
-[Primera instalación en Docker](INSTALL_ES.md)
-
-### Alternativa con archivo de entorno
-
-```bash
-cp .env.example .env
-
-# Generate a strong SECRET_KEY (required — the app refuses weak/placeholder keys):
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-#   → paste the output into .env as SECRET_KEY
-
-docker compose up --build
-```
+Cuando termine el asistente de configuración, abre <http://localhost:8000> en el equipo anfitrión. Consulta la [guía de instalación](INSTALL_ES.md) para la configuración remota y la compilación desde el código fuente.
 
 Tras el arranque:
 

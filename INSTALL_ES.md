@@ -27,7 +27,21 @@ Para la instalación manual (sin Docker), también necesitará:
 
 ## 2. Instalación con Docker (recomendada)
 
-### 2.1 Obtener el código fuente
+### Instalar la versión publicada
+
+Instala la imagen Docker publicada con Docker Compose 2.24 o posterior. No necesitas el código fuente, una cuenta de GitHub ni Python en el equipo anfitrión.
+
+Descarga [`compose.ghcr.yml`](https://github.com/orange-research-lab/AnythingCard/releases/latest/download/compose.ghcr.yml) desde los archivos de la versión en un directorio de instalación vacío y ejecuta:
+
+```bash
+docker compose -f compose.ghcr.yml pull
+docker compose -f compose.ghcr.yml up -d
+docker compose -f compose.ghcr.yml exec app python -m dac_core.setup
+```
+
+### 2.1 Compilar desde el código fuente
+
+Los siguientes pasos requieren una copia del repositorio con el código fuente. Omítelos si instalaste la imagen publicada.
 
 ```bash
 git clone <your-repository-url> dac-core

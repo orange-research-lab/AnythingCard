@@ -23,7 +23,21 @@ For the manual (non-Docker) setup you will additionally need:
 
 ## 2. Install with Docker (recommended)
 
-### 2.1 Get the source
+### Install the published release
+
+Install the published Docker image with Docker Compose 2.24 or newer. No source checkout, GitHub sign-in, or host Python is required.
+
+Download [`compose.ghcr.yml`](https://github.com/orange-research-lab/AnythingCard/releases/latest/download/compose.ghcr.yml) from the release assets into an empty installation directory, then run:
+
+```bash
+docker compose -f compose.ghcr.yml pull
+docker compose -f compose.ghcr.yml up -d
+docker compose -f compose.ghcr.yml exec app python -m dac_core.setup
+```
+
+### 2.1 Build from a source checkout
+
+The following source-build steps require a checkout containing the application source. Skip them if you installed the published image.
 
 ```bash
 git clone <your-repository-url> dac-core

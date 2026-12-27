@@ -64,26 +64,17 @@ Library files persist until explicitly deleted. By default, cleanup removes only
 
 ## Quick start (production)
 
-On a fresh installation with Docker Compose 2.24 or newer, run these commands without creating `.env`. No Python installation is needed on the host.
+Install the published Docker image with Docker Compose 2.24 or newer. No source checkout, GitHub sign-in, or host Python is required.
+
+Download [`compose.ghcr.yml`](https://github.com/orange-research-lab/AnythingCard/releases/latest/download/compose.ghcr.yml) from the release assets into an empty installation directory, then run:
 
 ```bash
-docker compose up -d --build
-docker compose exec app python -m dac_core.setup
+docker compose -f compose.ghcr.yml pull
+docker compose -f compose.ghcr.yml up -d
+docker compose -f compose.ghcr.yml exec app python -m dac_core.setup
 ```
 
-[First run inside Docker](INSTALL.md)
-
-### Alternative with an environment file
-
-```bash
-cp .env.example .env
-
-# Generate a strong SECRET_KEY (required — the app refuses weak/placeholder keys):
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-#   → paste the output into .env as SECRET_KEY
-
-docker compose up --build
-```
+When the setup wizard completes, open <http://localhost:8000> on the Docker host. See the [installation guide](INSTALL.md) for remote setup and building from source.
 
 After startup:
 

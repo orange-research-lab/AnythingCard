@@ -27,7 +27,21 @@ _Перевод английской версии; английская верс
 
 ## 2. Установка с Docker (рекомендуется)
 
-### 2.1 Получите исходники
+### Установка опубликованного релиза
+
+Установите опубликованный Docker-образ с Docker Compose 2.24 или новее. Исходники, вход в GitHub и Python на хосте не нужны.
+
+Скачайте [`compose.ghcr.yml`](https://github.com/orange-research-lab/AnythingCard/releases/latest/download/compose.ghcr.yml) из файлов релиза в пустой каталог установки и выполните:
+
+```bash
+docker compose -f compose.ghcr.yml pull
+docker compose -f compose.ghcr.yml up -d
+docker compose -f compose.ghcr.yml exec app python -m dac_core.setup
+```
+
+### 2.1 Сборка из исходников
+
+Для следующих шагов нужна рабочая копия с исходниками приложения. Пропустите их, если установили готовый образ.
 
 ```bash
 git clone <your-repository-url> dac-core

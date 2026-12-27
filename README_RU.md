@@ -68,26 +68,17 @@ Threads, Viber, открыть ссылку) — всё организовано
 
 ## Быстрый старт (production)
 
-Для новой установки с Docker Compose 2.24 или новее выполните две команды без создания `.env`. Устанавливать Python на хосте не нужно.
+Установите опубликованный Docker-образ с Docker Compose 2.24 или новее. Исходники, вход в GitHub и Python на хосте не нужны.
+
+Скачайте [`compose.ghcr.yml`](https://github.com/orange-research-lab/AnythingCard/releases/latest/download/compose.ghcr.yml) из файлов релиза в пустой каталог установки и выполните:
 
 ```bash
-docker compose up -d --build
-docker compose exec app python -m dac_core.setup
+docker compose -f compose.ghcr.yml pull
+docker compose -f compose.ghcr.yml up -d
+docker compose -f compose.ghcr.yml exec app python -m dac_core.setup
 ```
 
-[Первый запуск внутри Docker](INSTALL_RU.md)
-
-### Альтернатива с файлом окружения
-
-```bash
-cp .env.example .env
-
-# Generate a strong SECRET_KEY (required — the app refuses weak/placeholder keys):
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-#   → paste the output into .env as SECRET_KEY
-
-docker compose up --build
-```
+После завершения мастера настройки откройте <http://localhost:8000> на Docker-хосте. Настройка удалённого сервера и сборка из исходников описаны в [руководстве по установке](INSTALL_RU.md).
 
 После запуска:
 

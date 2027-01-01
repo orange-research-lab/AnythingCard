@@ -196,13 +196,33 @@ passe par défaut.
 
 L’installation crée cinq fiches publiques et deux brouillons dans la langue choisie. Musique et vidéo partagent une fiche. La réinstallation et la restauration n’ajoutent aucun exemple à un compte existant. L’indexation du compte est active par défaut. Chaque fiche peut hériter du réglage, autoriser ou refuser l’indexation. L’interdiction globale reste prioritaire. Les fiches exclues restent publiques par lien et QR, portent noindex et disparaissent de /sitemap.xml.
 
-Utilisez le [service Compose](deploy/BACKUP.md) pour conserver les sauvegardes locales vérifiées pendant 30 jours et envoyer des copies chiffrées vers un stockage distant facultatif. Le planificateur de l’hôte est facultatif.
+Dans **Paramètres → Sauvegardes automatiques**, choisissez un [profil Compose](deploy/BACKUP.md), lancez une copie et vérifiez le résultat. Par défaut, les copies se font toutes les 24 heures et restent 30 jours en local. Zéro heure active le mode manuel. La suppression distante exige une autorisation du profil, un nombre positif de copies à garder et la confirmation du propriétaire. Seuls les envois vérifiés et enregistrés sous cette règle sont concernés.
 
 ```sh
 export COMPOSE_FILE=compose.ghcr.yml:deploy/backup-worker.yml
 docker compose build backup
-docker compose run --rm --no-deps backup once
-docker compose up -d backup
+docker compose up -d app backup
+```
+
+Terminez l’installation avant d’activer le service. Utilisez docker-compose.yml pour une compilation locale. Conservez les clés dans backup-keys et la clé privée age hors ligne. Pour une sauvegarde à froid, suspendez le trafic et les écritures externes, arrêtez les deux services en laissant PostgreSQL actif. Conservez les deux fichiers chiffré et de contrôle hors site. Sur un hôte vierge, utilisez un projet distinct et l’image d’origine. Montez la clé uniquement pour déchiffrer. Vérifiez la disponibilité, la connexion et les médias avant de basculer le trafic. Gardez l’ancien projet pour revenir en arrière.
+
+```sh
+docker compose stop backup app
+sh deploy/backup.sh --cold
+docker compose start app
+docker compose start backup
+```
+
+```sh
+export COMPOSE_PROJECT_NAME=dac_recovery
+export COMPOSE_FILE=compose.ghcr.yml:deploy/backup-worker.yml
+docker compose build backup
+file=anythingcard-YYYYMMDDTHHMMSSZ-xxxxxxxxxxxx.tar.age
+docker compose run --rm --no-deps -T -v /offline/identity:/identity:ro backup unseal "$file"
+export COMPOSE_FILE=compose.ghcr.yml
+snapshot="backups/recovered-${file%.tar.age}"
+sh deploy/restore.sh --check "$snapshot"
+sh deploy/restore.sh "$snapshot"
 ```
 
 ---

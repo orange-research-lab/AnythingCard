@@ -1,4 +1,9 @@
 services:
+  app:
+    environment:
+      DAC_BACKUP_CONTROL: /control
+    volumes:
+      - backup-control:/control
   backup:
     build:
       context: ${DAC_WORKER_DIR:-./deploy}
@@ -21,8 +26,12 @@ services:
       XDG_CACHE_HOME: /tmp
       HOME: /tmp
     volumes:
+      - backup-control:/control
       - db-secret:/run/dac-db:ro
       - media-data:/app/media:ro
       - config-data:/app/config:ro
       - ${DAC_BACKUP_DIR:-./backups}:/backups
       - ${DAC_BACKUP_KEYS:-./backup-keys}:/keys:ro
+
+volumes:
+  backup-control:

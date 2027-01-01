@@ -268,13 +268,33 @@ The seed prints a warning whenever it is invoked with the default password.
 
 Setup creates five public examples and two drafts in the selected language. The music and video share one card. Reinstalling or restoring never adds examples to an existing account. Account indexing defaults to yes. A card may inherit, opt in or opt out. The installation-wide ban takes precedence. Excluded cards stay public by URL and QR, carry noindex and disappear from /sitemap.xml.
 
-For automatic backups use the [Compose worker](deploy/BACKUP.md). It keeps verified local snapshots for 30 days and optionally sends encrypted copies off site. The host scheduler below is optional.
+In **Settings → Automatic backups**, choose a [Compose worker profile](deploy/BACKUP.md), run a backup, review its status and set the interval (24 hours) and local retention (30 days). Zero hours selects manual runs. Remote deletion is off by default. It requires permission in the profile, a positive copy count and owner confirmation. Only verified uploads tracked during opt-in are eligible.
 
 ```sh
 export COMPOSE_FILE=compose.ghcr.yml:deploy/backup-worker.yml
 docker compose build backup
-docker compose run --rm --no-deps backup once
-docker compose up -d backup
+docker compose up -d app backup
+```
+
+Finish setup before enabling the worker. Use docker-compose.yml for source builds. Keep credentials in backup-keys and the age identity offline. For a cold copy pause traffic and external writers, stop the app and worker, then run the commands below with PostgreSQL running. Save the encrypted pair off site. On a clean host use a separate project and the original image. Decrypt with the temporary identity mount and verify before restoring. Test health, login and media before switching traffic. Keep the old project for rollback.
+
+```sh
+docker compose stop backup app
+sh deploy/backup.sh --cold
+docker compose start app
+docker compose start backup
+```
+
+```sh
+export COMPOSE_PROJECT_NAME=dac_recovery
+export COMPOSE_FILE=compose.ghcr.yml:deploy/backup-worker.yml
+docker compose build backup
+file=anythingcard-YYYYMMDDTHHMMSSZ-xxxxxxxxxxxx.tar.age
+docker compose run --rm --no-deps -T -v /offline/identity:/identity:ro backup unseal "$file"
+export COMPOSE_FILE=compose.ghcr.yml
+snapshot="backups/recovered-${file%.tar.age}"
+sh deploy/restore.sh --check "$snapshot"
+sh deploy/restore.sh "$snapshot"
 ```
 
 ---

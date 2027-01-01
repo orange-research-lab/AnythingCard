@@ -289,4 +289,4 @@ On a new Linux VPS point DNS at the host, open TCP 80/443 and start Caddy for au
 
 Setup creates five public examples and two drafts in the selected language. The music and video share one card. Reinstalling or restoring never adds examples to an existing account. Account indexing defaults to yes. A card may inherit, opt in or opt out. The installation-wide ban takes precedence. Excluded cards stay public by URL and QR, carry noindex and disappear from /sitemap.xml.
 
-For automatic backups use the [Compose worker](deploy/BACKUP.md). It keeps verified local snapshots for 30 days and optionally sends encrypted copies off site. The host scheduler below is optional.
+In **Settings → Automatic backups**, choose a [Compose worker profile](deploy/BACKUP.md), run a backup, review its status and set the interval (24 hours) and local retention (30 days). Zero hours selects manual runs. Remote deletion is off by default. It requires permission in the profile, a positive copy count and owner confirmation. Only verified uploads tracked during opt-in are eligible.

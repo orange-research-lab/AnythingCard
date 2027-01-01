@@ -299,4 +299,4 @@ En un VPS Linux nuevo, apunte el DNS al servidor, abra TCP 80/443 e inicie Caddy
 
 La instalación crea cinco ejemplos públicos y dos borradores en el idioma elegido. La música y el vídeo comparten tarjeta. La reinstalación y la restauración no añaden ejemplos a cuentas existentes. La indexación de la cuenta está activa por defecto. Cada tarjeta puede heredar, permitir o impedir la indexación. La prohibición global tiene prioridad. Las tarjetas excluidas siguen disponibles por enlace y QR, llevan noindex y desaparecen de /sitemap.xml.
 
-Use el [servicio Compose](deploy/BACKUP.md) para conservar copias locales verificadas durante 30 días y enviar copias cifradas a un destino externo opcional. El programador del sistema es opcional.
+En **Ajustes → Copias automáticas**, elija un [perfil de Compose](deploy/BACKUP.md), inicie una copia y compruebe el resultado. El intervalo inicial es de 24 horas y la conservación local de 30 días. Cero horas activa el modo manual. La eliminación remota requiere permiso en el perfil, una cantidad positiva de copias y confirmación del propietario. Solo se eliminan las cargas verificadas registradas con esa política activa.

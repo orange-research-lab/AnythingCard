@@ -1,5 +1,13 @@
 # AnythingCard changelog
 
+## 1.5.0 - 2027-01-01 (changes since 1.4.0)
+
+- Configure the Compose worker from owner settings, choose an operator-provisioned destination, run snapshots manually and review progress and failures. Remote retention requires explicit opt-in.
+- Add SCP and rsync over SSH with pinned host keys, plus encrypted cold snapshots and container-based decryption for recovery.
+- Include the Colosseum concert cover and a separate project link on the Orange Research Lab starter card.
+- Verify recovery of v1.4.0 archives, detect interrupted backups and reject corrupted cold snapshots before restoration.
+- Update installation and recovery guidance for English, French, Spanish and Russian users.
+
 ## 1.4.0 - 2027-01-01 (changes since 1.2.1)
 
 - Choose account and per-card indexing preferences for HTML and the sitemap. Existing cards inherit the account default. The installation-wide indexing ban takes precedence.

@@ -49,8 +49,11 @@ if [ "$mode" = check ]; then
     echo "Snapshot verified"
     exit 0
 fi
-running=$(docker compose ps -q --status running app)
-test -z "$running" || { echo 'Application is running. Use a fresh project.' >&2; exit 1; }
+running=$(docker compose ps --status running --services)
+if printf '%s\n' "$running" | grep -Eq '^(app|backup|migrate)$'; then
+    echo "Stop application, migrations and backup worker first. Use a fresh project." >&2
+    exit 1
+fi
 docker compose up -d --wait db
 docker compose exec -T db pg_restore --exit-on-error --file=/dev/null < "$backup/database.dump"
 empty=$(docker compose exec -T db sh -c 'psql -XAt -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
@@ -66,4 +69,4 @@ test "$answer" = RESTORE || { echo 'Cancelled' >&2; exit 1; }
 docker compose exec -T db sh -c 'pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$backup/database.dump"
 volume media restore
 volume config restore
-docker compose up -d
+docker compose up -d app

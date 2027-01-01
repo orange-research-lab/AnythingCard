@@ -1,5 +1,18 @@
 # AnythingCard changelog
 
+## 1.4.0 - 2027-01-01 (changes since 1.2.1)
+
+- Choose account and per-card indexing preferences for HTML and the sitemap. Existing cards inherit the account default. The installation-wide indexing ban takes precedence.
+- Start new installations with five public examples and two drafts in the setup language.
+- Add an optional Compose scheduler with verified snapshots, local retention and age-encrypted remote storage over SFTP, FTP/FTPS, HTTP PUT, WebDAV and S3-compatible services.
+- Bind the application to loopback by default and include Caddy and Nginx examples.
+
+### Included from the unpublished 1.3.0 tag
+
+- Add optional publication deadlines and explicit renewal with a stable public address.
+- Enforce expiration and visibility holds on public pages, JSON, media and contact/calendar downloads.
+- Preserve existing publications and support older backup archives.
+
 ## 1.2.1 - 2026-12-26
 
 - Support account suspension across authentication and public access to cards and media.

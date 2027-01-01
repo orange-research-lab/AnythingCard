@@ -266,12 +266,16 @@ DAC_SEED_PASSWORD=ChangeMe-8chars-min
 
 The seed prints a warning whenever it is invoked with the default password.
 
-A new self-hosted owner gets five editable examples in English. **AnythingCard**
-is public immediately at `/card/anythingcard`. The illustrator’s business card
-is a draft and the sketch walk is archived. Archive the public example to hide
-it. Running the seed again keeps the existing password and does not recreate
-deleted examples. Restoring a backup skips these examples.
-The Last Tram audio and Evening Sail video drafts use bundled files. Pass `--no-files` to skip both.
+Setup creates five public examples and two drafts in the selected language. The music and video share one card. Reinstalling or restoring never adds examples to an existing account. Account indexing defaults to yes. A card may inherit, opt in or opt out. The installation-wide ban takes precedence. Excluded cards stay public by URL and QR, carry noindex and disappear from /sitemap.xml.
+
+For automatic backups use the [Compose worker](deploy/BACKUP.md). It keeps verified local snapshots for 30 days and optionally sends encrypted copies off site. The host scheduler below is optional.
+
+```sh
+export COMPOSE_FILE=compose.ghcr.yml:deploy/backup-worker.yml
+docker compose build backup
+docker compose run --rm --no-deps backup once
+docker compose up -d backup
+```
 
 ---
 
@@ -359,10 +363,17 @@ The app serves plain HTTP on port 8000. For production terms of use you need a
 reverse proxy that terminates HTTPS. A ready-made Caddy configuration is
 provided:
 
+
+
+### HTTPS · [Caddy](deploy/Caddyfile) / [Nginx](deploy/nginx.conf)
+
+On a new Linux VPS point DNS at the host, open TCP 80/443 and start Caddy for automatic HTTPS. Alternatively install Nginx with existing certificates and renewal, copy nginx.conf into /etc/nginx/conf.d/anythingcard.conf, replace the domain and certificate paths, then run nginx -t and reload. Choose one proxy. Set the HTTPS URL during setup. Adjust the 1 GiB request limit for large restores.
+
+`DAC_HTTP_PORT=127.0.0.1:8000` · [INSTALL](INSTALL.md)
+
 ```bash
 cat deploy/Caddyfile        # replace cards.example.com with your domain
 docker run -d --name caddy \
-  -p 80:80 -p 443:443 \
   -v $PWD/deploy/Caddyfile:/etc/caddy/Caddyfile \
   -v caddy_data:/data \
   -v caddy_config:/config \

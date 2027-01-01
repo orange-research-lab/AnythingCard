@@ -1,0 +1,39 @@
+# AnythingCard reverse proxy example (automatic HTTPS via Let's Encrypt).
+#
+# Replace cards.example.com with your own domain. Point an A/AAAA DNS record
+# at the host running Docker, then:
+#
+#   docker run -d --name caddy \
+#     -v $PWD/deploy/Caddyfile:/etc/caddy/Caddyfile \
+#     -v caddy_data:/data \
+#     -v caddy_config:/config \
+#     --network host \
+#     caddy:2
+#
+# With --network host, "127.0.0.1:8000" reaches the app container (published on
+# host port 8000). Alternatively join the dac-core compose network and target
+# the service name ("app:8000").
+#
+# Prerequisites in .env of the app:
+#   PUBLIC_BASE_URL=https://cards.example.com
+#   CORS_ORIGINS=["https://cards.example.com"]   (only if the SPA talks cross-origin)
+
+https://cards.example.com {
+  # GDPR-friendly: don't log visitor IPs/paths (the app itself runs with access
+  # logging off). Remove this block if you need Caddy request logs.
+  log {
+    output discard
+  }
+  header {
+    # GDPR-friendly: force HTTPS, don't leak referrers to public card visitors'
+    # origin, discourage embedding and MIME-sniffing.
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "no-referrer"
+    X-Frame-Options "DENY"
+  }
+  request_body {
+    max_size 1GiB
+  }
+  reverse_proxy 127.0.0.1:8000
+}

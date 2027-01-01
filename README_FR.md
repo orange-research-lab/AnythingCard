@@ -290,3 +290,14 @@ tests/                   # Pytest suite
 Le code source d’AnythingCard est distribué sous la licence publique générale GNU Affero, version 3 uniquement ([AGPL-3.0-only](LICENSE)).
 
 La police Manrope est distribuée sous sa propre [SIL Open Font License](web/public/fonts/manrope/LICENSE).
+
+
+### HTTPS · [Caddy](deploy/Caddyfile) / [Nginx](deploy/nginx.conf)
+
+Sur un nouveau VPS Linux, pointez le DNS vers le serveur, ouvrez TCP 80/443 et démarrez Caddy pour le HTTPS automatique. Autre option, installez Nginx avec certificats et renouvellement existants. Copiez nginx.conf dans /etc/nginx/conf.d/anythingcard.conf, adaptez domaine et certificats, lancez nginx -t puis rechargez la configuration. Utilisez un seul proxy. Indiquez l’adresse HTTPS pendant l’installation. Ajustez la limite de 1 Gio pour les grandes archives.
+
+`DAC_HTTP_PORT=127.0.0.1:8000` · [INSTALL](INSTALL_FR.md)
+
+L’installation crée cinq fiches publiques et deux brouillons dans la langue choisie. Musique et vidéo partagent une fiche. La réinstallation et la restauration n’ajoutent aucun exemple à un compte existant. L’indexation du compte est active par défaut. Chaque fiche peut hériter du réglage, autoriser ou refuser l’indexation. L’interdiction globale reste prioritaire. Les fiches exclues restent publiques par lien et QR, portent noindex et disparaissent de /sitemap.xml.
+
+Utilisez le [service Compose](deploy/BACKUP.md) pour conserver les sauvegardes locales vérifiées pendant 30 jours et envoyer des copies chiffrées vers un stockage distant facultatif. Le planificateur de l’hôte est facultatif.

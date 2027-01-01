@@ -279,3 +279,14 @@ tests/                   # Pytest suite
 AnythingCard’s source code is licensed under the GNU Affero General Public License, version 3 only ([AGPL-3.0-only](LICENSE)).
 
 Manrope is distributed under its separate [SIL Open Font License](web/public/fonts/manrope/LICENSE).
+
+
+### HTTPS · [Caddy](deploy/Caddyfile) / [Nginx](deploy/nginx.conf)
+
+On a new Linux VPS point DNS at the host, open TCP 80/443 and start Caddy for automatic HTTPS. Alternatively install Nginx with existing certificates and renewal, copy nginx.conf into /etc/nginx/conf.d/anythingcard.conf, replace the domain and certificate paths, then run nginx -t and reload. Choose one proxy. Set the HTTPS URL during setup. Adjust the 1 GiB request limit for large restores.
+
+`DAC_HTTP_PORT=127.0.0.1:8000` · [INSTALL](INSTALL.md)
+
+Setup creates five public examples and two drafts in the selected language. The music and video share one card. Reinstalling or restoring never adds examples to an existing account. Account indexing defaults to yes. A card may inherit, opt in or opt out. The installation-wide ban takes precedence. Excluded cards stay public by URL and QR, carry noindex and disappear from /sitemap.xml.
+
+For automatic backups use the [Compose worker](deploy/BACKUP.md). It keeps verified local snapshots for 30 days and optionally sends encrypted copies off site. The host scheduler below is optional.

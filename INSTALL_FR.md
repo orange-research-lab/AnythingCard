@@ -194,13 +194,16 @@ DAC_SEED_PASSWORD=ChangeMe-8chars-min
 Le seed affiche un avertissement chaque fois qu'il est invoqué avec le mot de
 passe par défaut.
 
-En mode auto-hébergé, le propriétaire reçoit cinq exemples en anglais.
-**AnythingCard** est immédiatement publiée sur `/card/anythingcard`. La carte
-de visite reste en brouillon et la balade dessinée est archivée. Archivez la
-carte publique pour la masquer. Relancer le seed conserve le mot de passe et
-ne recrée pas les exemples supprimés. La restauration d’une sauvegarde
-n’ajoute aucun exemple.
-Les brouillons Last Tram (audio) et Evening Sail (vidéo) utilisent les fichiers fournis. L’option `--no-files` permet de les ignorer.
+L’installation crée cinq fiches publiques et deux brouillons dans la langue choisie. Musique et vidéo partagent une fiche. La réinstallation et la restauration n’ajoutent aucun exemple à un compte existant. L’indexation du compte est active par défaut. Chaque fiche peut hériter du réglage, autoriser ou refuser l’indexation. L’interdiction globale reste prioritaire. Les fiches exclues restent publiques par lien et QR, portent noindex et disparaissent de /sitemap.xml.
+
+Utilisez le [service Compose](deploy/BACKUP.md) pour conserver les sauvegardes locales vérifiées pendant 30 jours et envoyer des copies chiffrées vers un stockage distant facultatif. Le planificateur de l’hôte est facultatif.
+
+```sh
+export COMPOSE_FILE=compose.ghcr.yml:deploy/backup-worker.yml
+docker compose build backup
+docker compose run --rm --no-deps backup once
+docker compose up -d backup
+```
 
 ---
 
@@ -290,10 +293,17 @@ L'application sert du HTTP simple sur le port 8000. Pour une utilisation en
 production, il faut un proxy inverse qui termine HTTPS. Une configuration Caddy
 prête à l'emploi est fournie :
 
+
+
+### HTTPS · [Caddy](deploy/Caddyfile) / [Nginx](deploy/nginx.conf)
+
+Sur un nouveau VPS Linux, pointez le DNS vers le serveur, ouvrez TCP 80/443 et démarrez Caddy pour le HTTPS automatique. Autre option, installez Nginx avec certificats et renouvellement existants. Copiez nginx.conf dans /etc/nginx/conf.d/anythingcard.conf, adaptez domaine et certificats, lancez nginx -t puis rechargez la configuration. Utilisez un seul proxy. Indiquez l’adresse HTTPS pendant l’installation. Ajustez la limite de 1 Gio pour les grandes archives.
+
+`DAC_HTTP_PORT=127.0.0.1:8000` · [INSTALL](INSTALL_FR.md)
+
 ```bash
 cat deploy/Caddyfile        # replace cards.example.com with your domain
 docker run -d --name caddy \
-  -p 80:80 -p 443:443 \
   -v $PWD/deploy/Caddyfile:/etc/caddy/Caddyfile \
   -v caddy_data:/data \
   -v caddy_config:/config \

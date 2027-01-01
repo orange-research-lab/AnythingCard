@@ -1,0 +1,28 @@
+services:
+  backup:
+    build:
+      context: ${DAC_WORKER_DIR:-./deploy}
+      dockerfile: backup.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-dac_user}
+      PGDATABASE: ${POSTGRES_DB:-dac_db}
+      PGPASSWORD: "${POSTGRES_PASSWORD:-}"
+      INTERVAL_HOURS: ${DAC_BACKUP_HOURS:-24}
+      RETAIN_DAYS: ${DAC_BACKUP_DAYS:-30}
+      DESTINATION: ${DAC_BACKUP_REMOTE:-}
+      XDG_CACHE_HOME: /tmp
+      HOME: /tmp
+    volumes:
+      - db-secret:/run/dac-db:ro
+      - media-data:/app/media:ro
+      - config-data:/app/config:ro
+      - ${DAC_BACKUP_DIR:-./backups}:/backups
+      - ${DAC_BACKUP_KEYS:-./backup-keys}:/keys:ro
